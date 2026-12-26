@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: فك ضغط مشروع AliNasserAzkar
+        run: |
+          ZIP_FILE="AliNasserAzkar.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            ZIP_FILE="$(find . -maxdepth 2 -name "*.zip" | head -n 1)"
+          fi
+          if [ -z "$ZIP_FILE" ]; then
+            echo "لم يُعثر على ملف مضغوط في المستودع!"
+            exit 1
+          fi
+          echo "الملف: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d app_src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: بناء APK
+        run: |
+          DIR="$(dirname "$(find app_src \( -name settings.gradle -o -name settings.gradle.kts \) | head -n1)")"
+          echo "مجلد المشروع: $DIR"
+          cd "$DIR"
+          gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AliNasserAzkar-debug-apk
+          path: app_src/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
