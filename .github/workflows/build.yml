@@ -10,9 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: فك ضغط مشروع AliNasserAzkar
+      - name: فك ضغط مشروع AnasAzkar
         run: |
-          ZIP_FILE="AliNasserAzkar.zip"
+          ZIP_FILE="AnasAzkar.zip"
           if [ ! -f "$ZIP_FILE" ]; then
             ZIP_FILE="$(find . -maxdepth 2 -name "*.zip" | head -n 1)"
           fi
@@ -41,6 +41,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AliNasserAzkar-debug-apk
+          name: AnasAzkar-debug-apk
           path: app_src/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
